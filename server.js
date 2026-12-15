@@ -24,6 +24,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 const ADMIN_EMAIL = 'denpixels1@gmail.com';
+const SITE_URL = 'https://maut-ai-fjry.onrender.com';
 
 const VALID_RANKS = ['FREE', 'PLUS', 'MODER', 'ADMIN'];
 const CODE_RANKS = ['PLUS', 'MODER'];
@@ -41,6 +42,50 @@ if (IS_PRODUCTION) {
 }
 
 app.disable('x-powered-by');
+
+// =====================================================
+// GOOGLE SEARCH — ROBOTS.TXT
+// Этот маршрут расположен до express.static.
+// =====================================================
+
+app.get('/robots.txt', (req, res) => {
+  res.status(200);
+  res.set({
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-cache, no-store, must-revalidate',
+    'X-Robots-Tag': 'all'
+  });
+
+  res.send(
+    'User-agent: *\n' +
+    'Allow: /\n\n' +
+    `Sitemap: ${SITE_URL}/sitemap.xml\n`
+  );
+});
+
+// =====================================================
+// GOOGLE SEARCH — SITEMAP.XML
+// =====================================================
+
+app.get('/sitemap.xml', (req, res) => {
+  res.status(200);
+  res.set({
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=3600'
+  });
+
+  res.send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `  <url>\n` +
+    `    <loc>${SITE_URL}/</loc>\n` +
+    `    <changefreq>weekly</changefreq>\n` +
+    `    <priority>1.0</priority>\n` +
+    `  </url>\n` +
+    `</urlset>`
+  );
+});
+
 app.use(express.json({ limit: '20mb' }));
 
 // =====================================================
@@ -52,6 +97,7 @@ const DATA_DIR =
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// Важно: сохраняем имя базы данных из этого варианта кода.
 const DATABASE_PATH = path.join(DATA_DIR, 'maut.db');
 const db = new Database(DATABASE_PATH);
 
@@ -146,7 +192,6 @@ db.exec(`
   );
 `);
 
-// Migrations for existing databases.
 ensureColumn('rank_requests', 'message', "TEXT NOT NULL DEFAULT ''");
 ensureColumn('rank_requests', 'reviewed_at', 'TEXT');
 ensureColumn('rank_requests', 'reviewed_by', 'INTEGER');
@@ -303,7 +348,6 @@ function getRank(userId) {
 
   if (!user) return 'FREE';
 
-  // Главный аккаунт администратора.
   if (
     String(user.email || '').toLowerCase() === ADMIN_EMAIL
   ) {
@@ -408,7 +452,6 @@ function createSession(req, user, res) {
       });
     }
 
-    // Везде используется один формат: req.session.user.id
     req.session.user = {
       id: user.id
     };
@@ -522,7 +565,6 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-
     const rank = email === ADMIN_EMAIL ? 'ADMIN' : 'FREE';
 
     const result = db.prepare(`
@@ -1647,7 +1689,6 @@ app.post(
       });
     }
 
-    // Главный администратор не может потерять ADMIN.
     if (
       String(target.email || '').toLowerCase() === ADMIN_EMAIL &&
       rank !== 'ADMIN'
@@ -1892,10 +1933,16 @@ const frontendDir = possiblePublicDirs.find(dir =>
 );
 
 if (frontendDir) {
+  console.log('Frontend directory:', frontendDir);
+
   app.use(express.static(frontendDir));
 
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/')) {
+    if (
+      req.path.startsWith('/api/') ||
+      req.path === '/robots.txt' ||
+      req.path === '/sitemap.xml'
+    ) {
       return next();
     }
 
@@ -1953,6 +2000,8 @@ const server = app.listen(PORT, '0.0.0.0', () => {
     `Environment: ${IS_PRODUCTION ? 'production' : 'development'}`
   );
   console.log(`Database directory: ${DATA_DIR}`);
+  console.log(`Robots: ${SITE_URL}/robots.txt`);
+  console.log(`Sitemap: ${SITE_URL}/sitemap.xml`);
 });
 
 // =====================================================
