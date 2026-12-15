@@ -4,15 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101014">
-
 <title>Maut AI — персональный искусственный интеллект</title>
-
 <meta name="description" content="Maut AI — персональный ИИ-ассистент. Задавай вопросы, получай помощь с идеями, текстами и созданием изображений.">
-
 <meta name="robots" content="index, follow">
-
 <link rel="canonical" href="https://maut-ai-fjry.onrender.com/">
-
 <meta property="og:title" content="Maut AI — персональный искусственный интеллект">
 <meta property="og:description" content="Познакомься с Maut AI — своим персональным ИИ-ассистентом.">
 <meta property="og:type" content="website">
@@ -43,12 +38,7 @@ body {
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; color: inherit; }
 button:disabled { opacity: .5; cursor: not-allowed; }
-.app {
-  display: flex;
-  height: 100dvh;
-  width: 100%;
-  overflow: hidden;
-}
+.app { display: flex; height: 100dvh; width: 100%; overflow: hidden; }
 .sidebar {
   width: var(--sidebar);
   flex: 0 0 var(--sidebar);
@@ -60,445 +50,253 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   z-index: 30;
   transition: transform .25s ease;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 4px 8px 22px;
-}
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 22px; }
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
+  width: 36px; height: 36px; border-radius: 12px;
+  display: grid; place-items: center;
   background: linear-gradient(135deg, #b69aff, #7045d8);
-  color: white;
-  font-weight: 900;
-  font-size: 19px;
+  color: white; font-weight: 900; font-size: 19px;
 }
 .brand-name { font-weight: 750; font-size: 18px; letter-spacing: -.5px; }
 .brand-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
 .side-button {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  text-align: left;
-  margin-bottom: 9px;
-  transition: .2s;
+  width: 100%; border: 1px solid var(--border); background: var(--panel);
+  border-radius: 12px; padding: 12px; display: flex; gap: 10px;
+  align-items: center; text-align: left; margin-bottom: 9px; transition: .2s;
 }
 .side-button:hover, .chat-item:hover { background: var(--panel2); }
-.side-button.primary {
-  background: var(--accent2);
-  border-color: transparent;
-  color: white;
-}
+.side-button.primary { background: var(--accent2); border-color: transparent; color: white; }
 .side-label {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 20px 9px 9px;
-  text-transform: uppercase;
+  color: var(--muted); font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; padding: 20px 9px 9px; text-transform: uppercase;
 }
 .chat-list { flex: 1; overflow-y: auto; min-height: 0; }
 .chat-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 10px;
-  color: #c9c9d2;
-  font-size: 13px;
-  cursor: pointer;
-  margin: 2px 0;
+  display: flex; align-items: center; gap: 8px; padding: 10px;
+  border-radius: 10px; color: #c9c9d2; font-size: 13px;
+  cursor: pointer; margin: 2px 0;
 }
 .chat-item.active { background: #292532; color: white; }
 .chat-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
-.chat-delete {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 4px;
-  border-radius: 6px;
-}
+.chat-delete { border: 0; background: transparent; color: var(--muted); padding: 4px; border-radius: 6px; }
 .chat-delete:hover { color: var(--danger); }
-.profile {
-  border-top: 1px solid var(--border);
-  padding: 13px 4px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.profile { border-top: 1px solid var(--border); padding: 13px 4px 0; display: flex; align-items: center; gap: 10px; }
 .avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #302744;
-  display: grid;
-  place-items: center;
-  color: #d9caff;
-  font-weight: 700;
+  width: 36px; height: 36px; border-radius: 50%; background: #302744;
+  display: grid; place-items: center; color: #d9caff; font-weight: 700;
 }
 .profile-info { flex: 1; min-width: 0; }
-.profile-name {
-  font-size: 13px;
-  font-weight: 650;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.profile-name { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
 .profile-rank { font-size: 11px; color: var(--accent); margin-top: 3px; }
-.icon-button {
-  border: 0;
-  background: transparent;
-  border-radius: 9px;
-  padding: 9px;
-  color: var(--muted);
-}
+.icon-button { border: 0; background: transparent; border-radius: 9px; padding: 9px; color: var(--muted); }
 .icon-button:hover { background: var(--panel2); color: white; }
-.main {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
+.main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; position: relative; }
 .topbar {
-  height: 62px;
-  flex: 0 0 62px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 22px;
+  height: 62px; flex: 0 0 62px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 22px;
   border-bottom: 1px solid rgba(255,255,255,.04);
 }
 .topbar-left { display: flex; align-items: center; gap: 10px; }
 .top-title { font-size: 14px; font-weight: 650; }
 .top-actions { display: flex; align-items: center; gap: 7px; }
 .rank-pill {
-  border: 1px solid #51416e;
-  color: #d0baff;
-  background: #282036;
-  border-radius: 20px;
-  padding: 6px 11px;
-  font-size: 11px;
+  border: 1px solid #51416e; color: #d0baff; background: #282036;
+  border-radius: 20px; padding: 6px 11px; font-size: 11px;
 }
-.content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-.welcome {
-  margin: auto;
-  width: min(720px, calc(100% - 38px));
-  padding: 35px 0;
-}
+.content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.welcome { margin: auto; width: min(720px, calc(100% - 38px)); padding: 35px 0; }
 .welcome-logo {
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #b69aff, #7045d8);
-  font-size: 27px;
-  font-weight: 900;
-  margin-bottom: 25px;
+  width: 54px; height: 54px; border-radius: 18px; display: grid;
+  place-items: center; background: linear-gradient(135deg, #b69aff, #7045d8);
+  font-size: 27px; font-weight: 900; margin-bottom: 25px;
   box-shadow: 0 12px 45px #8059e833;
 }
-.welcome h1 {
-  font-size: clamp(28px, 5vw, 42px);
-  margin: 0 0 10px;
-  letter-spacing: -1.6px;
-}
+.welcome h1 { font-size: clamp(28px, 5vw, 42px); margin: 0 0 10px; letter-spacing: -1.6px; }
 .welcome p { color: var(--muted); line-height: 1.6; margin: 0; }
-.suggestions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-top: 32px;
-}
+.suggestions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 32px; }
 .suggestion {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: #17171d;
-  padding: 15px;
-  text-align: left;
-  transition: .2s;
+  border: 1px solid var(--border); border-radius: 14px; background: #17171d;
+  padding: 15px; text-align: left; transition: .2s;
 }
 .suggestion:hover { border-color: #7355ad; background: #201c29; }
 .suggestion strong { display: block; font-size: 13px; margin-bottom: 5px; }
 .suggestion span { color: var(--muted); font-size: 12px; }
 .messages {
-  width: min(820px, calc(100% - 36px));
-  margin: 0 auto;
-  padding: 26px 0 34px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  width: min(820px, calc(100% - 36px)); margin: 0 auto; padding: 26px 0 34px;
+  display: flex; flex-direction: column; gap: 24px;
 }
 .message { display: flex; gap: 12px; align-items: flex-start; }
 .message.user { flex-direction: row-reverse; }
 .message-avatar {
-  flex: 0 0 31px;
-  width: 31px;
-  height: 31px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: #292433;
-  color: #d4c3ff;
-  font-size: 12px;
-  font-weight: 800;
+  flex: 0 0 31px; width: 31px; height: 31px; border-radius: 11px;
+  display: grid; place-items: center; background: #292433;
+  color: #d4c3ff; font-size: 12px; font-weight: 800;
 }
 .message.user .message-avatar { background: #33333d; color: white; }
 .message-body { max-width: min(690px, calc(100% - 45px)); min-width: 0; }
 .message-name { color: var(--muted); font-size: 11px; margin: 1px 0 7px; }
-.message-text {
-  font-size: 14px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
+.message-text { font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
 .message.user .message-text {
-  background: #24232b;
-  border: 1px solid #32313b;
-  padding: 11px 14px;
-  border-radius: 16px 5px 16px 16px;
+  background: #24232b; border: 1px solid #32313b;
+  padding: 11px 14px; border-radius: 16px 5px 16px 16px;
 }
 .message-image {
-  max-width: min(100%, 520px);
-  display: block;
-  border-radius: 13px;
-  margin-top: 10px;
-  border: 1px solid var(--border);
+  max-width: min(100%, 520px); max-height: 420px;
+  display: block; object-fit: contain; border-radius: 13px;
+  margin-top: 10px; border: 1px solid var(--border);
 }
-.composer-area {
-  padding: 12px 20px max(17px, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--bg) 18%);
-}
+.composer-area { padding: 12px 20px max(17px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 18%); }
 .composer-wrap { width: min(820px, 100%); margin: 0 auto; }
 .composer {
-  border: 1px solid #383640;
-  background: #1b1a21;
-  border-radius: 18px;
-  padding: 10px 11px;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  box-shadow: 0 10px 35px #0003;
+  border: 1px solid #383640; background: #1b1a21; border-radius: 18px;
+  padding: 10px 11px; display: flex; align-items: flex-end; gap: 8px;
+  box-shadow: 0 10px 35px #0003; position: relative;
 }
 .composer textarea {
-  flex: 1;
-  min-width: 0;
-  resize: none;
-  outline: none;
-  border: 0;
-  background: transparent;
-  color: white;
-  min-height: 27px;
-  max-height: 160px;
-  padding: 5px 3px;
-  line-height: 1.5;
+  flex: 1; min-width: 0; resize: none; outline: none; border: 0;
+  background: transparent; color: white; min-height: 27px;
+  max-height: 160px; padding: 5px 3px; line-height: 1.5;
 }
 .composer textarea::placeholder { color: #777681; }
 .send-button {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--accent2);
-  color: white;
-  font-size: 18px;
-  font-weight: 800;
+  width: 38px; height: 38px; flex: 0 0 38px; border: 0;
+  border-radius: 12px; background: var(--accent2); color: white;
+  font-size: 18px; font-weight: 800;
 }
 .send-button:hover { background: #966ff0; }
 .composer-tool {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 10px;
-  font-size: 17px;
+  width: 36px; height: 36px; border: 0; background: transparent;
+  color: var(--muted); border-radius: 10px; font-size: 17px;
 }
 .composer-tool:hover { background: #302d38; color: white; }
-.disclaimer {
-  color: #686773;
-  font-size: 10px;
-  text-align: center;
-  padding-top: 9px;
-}
-.overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #0009;
-  z-index: 25;
-}
+.disclaimer { color: #686773; font-size: 10px; text-align: center; padding-top: 9px; }
+.overlay { display: none; position: fixed; inset: 0; background: #0009; z-index: 25; }
 .overlay.show { display: block; }
 .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: #000a;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
+  position: fixed; inset: 0; z-index: 60; background: #000a;
+  display: none; align-items: center; justify-content: center; padding: 18px;
 }
 .modal-backdrop.show { display: flex; }
 .modal {
-  width: min(420px, 100%);
-  max-height: 90dvh;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 19px;
-  background: #19191f;
-  padding: 23px;
-  box-shadow: 0 25px 90px #0009;
+  width: min(420px, 100%); max-height: 90dvh; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 19px;
+  background: #19191f; padding: 23px; box-shadow: 0 25px 90px #0009;
 }
 .modal h2 { margin: 0 0 8px; font-size: 21px; }
-.modal-desc {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-  margin-bottom: 20px;
-}
+.modal-desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 20px; }
 .field { margin: 12px 0; }
-.field label {
-  display: block;
-  font-size: 12px;
-  color: #b7b6c1;
-  margin-bottom: 7px;
-}
+.field label { display: block; font-size: 12px; color: #b7b6c1; margin-bottom: 7px; }
 .field input, .field textarea, .field select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #111116;
-  color: white;
-  outline: none;
+  width: 100%; padding: 12px; border: 1px solid var(--border);
+  border-radius: 10px; background: #111116; color: white; outline: none;
 }
 .field input:focus, .field textarea:focus { border-color: var(--accent); }
 .modal-actions { display: flex; gap: 9px; margin-top: 18px; }
-.action {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 14px;
-  background: #25242c;
-}
+.action { border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; background: #25242c; }
 .action.primary { background: var(--accent2); border-color: transparent; flex: 1; }
 .action.full { width: 100%; }
-.text-button {
-  border: 0;
-  background: transparent;
-  color: #b99cff;
-  padding: 12px 0 0;
-}
+.text-button { border: 0; background: transparent; color: #b99cff; padding: 12px 0 0; }
 .error-text { color: var(--danger); font-size: 12px; min-height: 18px; margin-top: 9px; }
 .toast {
-  position: fixed;
-  z-index: 90;
-  left: 50%;
-  bottom: 25px;
-  transform: translate(-50%, 20px);
-  opacity: 0;
-  background: #292831;
-  border: 1px solid #494653;
-  color: white;
-  padding: 11px 16px;
-  border-radius: 12px;
-  font-size: 13px;
-  pointer-events: none;
-  transition: .2s;
-  max-width: calc(100% - 30px);
-  text-align: center;
+  position: fixed; z-index: 90; left: 50%; bottom: 25px;
+  transform: translate(-50%, 20px); opacity: 0; background: #292831;
+  border: 1px solid #494653; color: white; padding: 11px 16px;
+  border-radius: 12px; font-size: 13px; pointer-events: none;
+  transition: .2s; max-width: calc(100% - 30px); text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .typing { color: var(--muted); font-size: 13px; padding: 5px 0; }
 .hidden { display: none !important; }
 
+/* Меню кнопки плюс и прикреплённые изображения */
+.attach-menu {
+  position: absolute;
+  left: 8px;
+  bottom: 55px;
+  width: 235px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #202027;
+  box-shadow: 0 15px 45px #0009;
+  z-index: 50;
+  display: none;
+}
+.attach-menu.show { display: block; }
+.attach-option {
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: white;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-size: 13px;
+}
+.attach-option:hover { background: #33313d; }
+.attach-option-icon {
+  width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: #302943; color: #d4c3ff; font-size: 16px;
+}
+.attachment-preview {
+  display: none;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0 4px 10px;
+}
+.attachment-preview.show { display: flex; }
+.attachment-item {
+  width: 66px; height: 66px; position: relative;
+  border: 1px solid #45414f; border-radius: 11px;
+  overflow: hidden; background: #24232b;
+}
+.attachment-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attachment-remove {
+  position: absolute; top: 3px; right: 3px;
+  width: 21px; height: 21px; border: 0; border-radius: 50%;
+  background: #17151dcc; color: white; font-size: 14px;
+  display: grid; place-items: center; padding: 0;
+}
+.attachment-note {
+  width: 100%; color: var(--muted); font-size: 11px;
+  padding-left: 3px;
+}
+
 /* MAUT AI PLUS */
 .plus-card {
-  margin: 0 0 18px;
-  padding: 18px;
-  border: 1px solid #51416e;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #292238, #19171f);
+  margin: 0 0 18px; padding: 18px; border: 1px solid #51416e;
+  border-radius: 16px; background: linear-gradient(145deg, #292238, #19171f);
 }
-.plus-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.plus-card h3 {
-  margin: 0;
-  font-size: 24px;
-  letter-spacing: 1px;
-  color: #d7c4ff;
-}
+.plus-card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.plus-card h3 { margin: 0; font-size: 24px; letter-spacing: 1px; color: #d7c4ff; }
 .plus-badge {
-  padding: 5px 9px;
-  border-radius: 20px;
-  color: #d7c4ff;
-  background: #8059e833;
-  border: 1px solid #8059e866;
-  font-size: 10px;
-  font-weight: 800;
+  padding: 5px 9px; border-radius: 20px; color: #d7c4ff;
+  background: #8059e833; border: 1px solid #8059e866;
+  font-size: 10px; font-weight: 800;
 }
-.plus-card p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 12px 0 15px;
-}
+.plus-card p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 12px 0 15px; }
 .plus-buy {
-  width: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 10px;
+  width: 100%; padding: 12px; border: 0; border-radius: 10px;
   background: linear-gradient(135deg, #a78bfa, #8059e8);
-  color: white;
-  font-weight: 750;
+  color: white; font-weight: 750;
 }
 .plus-buy:hover { filter: brightness(1.12); }
 .plus-discord {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  color: var(--muted); font-size: 12px;
 }
 .plus-discord strong { color: white; }
-.plus-copy {
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel2);
-  color: white;
-}
+.plus-copy { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel2); color: white; }
 
 @media (max-width: 760px) {
   .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: min(300px, 86vw);
-    transform: translateX(-105%);
-    box-shadow: 20px 0 50px #0006;
+    position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw);
+    transform: translateX(-105%); box-shadow: 20px 0 50px #0006;
     padding-top: max(16px, env(safe-area-inset-top));
     padding-bottom: max(15px, env(safe-area-inset-bottom));
   }
@@ -533,9 +331,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .welcome h1 { font-size: 27px; }
   .composer-tool { width: 29px; }
 }
-@media (min-width: 761px) {
-  .mobile-only { display: none !important; }
-}
+@media (min-width: 761px) { .mobile-only { display: none !important; } }
 </style>
 </head>
 <body>
@@ -613,8 +409,31 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 
     <footer class="composer-area">
       <div class="composer-wrap">
+        <div class="attachment-preview" id="attachmentPreview"></div>
+
         <div class="composer">
-          <button class="composer-tool" title="Создать изображение" onclick="openImageModal()">＋</button>
+          <button class="composer-tool" id="attachButton" title="Прикрепить" onclick="toggleAttachMenu(event)">＋</button>
+
+          <div class="attach-menu" id="attachMenu">
+            <button class="attach-option" onclick="chooseUploadImages()">
+              <span class="attach-option-icon">▧</span>
+              <span>Загрузить изображение</span>
+            </button>
+            <button class="attach-option" onclick="openImageModal(); closeAttachMenu()">
+              <span class="attach-option-icon">✧</span>
+              <span>Создать изображение</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="imageUploadInput"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            hidden
+            onchange="handleImageSelection(event)"
+          >
+
           <textarea id="messageInput" rows="1" placeholder="Напиши сообщение..." onkeydown="handleInputKey(event)" oninput="resizeInput(this)"></textarea>
           <button class="send-button" id="sendButton" onclick="sendMessage()">↑</button>
         </div>
@@ -670,7 +489,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
     <h2>Аккаунт</h2>
     <div class="modal-desc" id="accountDescription">Настройки аккаунта Maut AI.</div>
 
-    <!-- MAUT AI PLUS -->
     <div class="plus-card">
       <div class="plus-card-header">
         <h3>MAUT AI PLUS</h3>
@@ -680,9 +498,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
         Хочешь получить PLUS? Свяжись с создателем Maut AI
         через Discord, чтобы узнать условия покупки.
       </p>
-      <button class="plus-buy" onclick="contactForPlus()">
-        Купить MAUT AI PLUS
-      </button>
+      <button class="plus-buy" onclick="contactForPlus()">Купить MAUT AI PLUS</button>
       <div class="plus-discord">
         <span>Discord: <strong id="plusDiscordName">denkrixell_26041</strong></span>
         <button class="plus-copy" onclick="copyPlusDiscord()">Копировать</button>
@@ -767,6 +583,11 @@ let chats = [];
 let authMode = 'login';
 let busy = false;
 
+/* Прикреплённые изображения */
+let selectedImages = [];
+const MAX_IMAGES = 3;
+const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+
 const $ = id => document.getElementById(id);
 
 async function api(path, options = {}) {
@@ -780,14 +601,11 @@ async function api(path, options = {}) {
   });
 
   let data = {};
-  try {
-    data = await response.json();
-  } catch {}
+  try { data = await response.json(); } catch {}
 
   if (!response.ok) {
     throw new Error(data.error || `Ошибка сервера: ${response.status}`);
   }
-
   return data;
 }
 
@@ -803,28 +621,151 @@ function openSidebar() {
   $('sidebar').classList.add('open');
   $('overlay').classList.add('show');
 }
-
 function closeSidebar() {
   $('sidebar').classList.remove('open');
   $('overlay').classList.remove('show');
 }
-
-function closeModal(id) {
-  $(id).classList.remove('show');
-}
-
-function showModal(id) {
-  $(id).classList.add('show');
-}
+function closeModal(id) { $(id).classList.remove('show'); }
+function showModal(id) { $(id).classList.add('show'); }
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
+}
+
+/* Меню прикрепления */
+function toggleAttachMenu(event) {
+  event.stopPropagation();
+  $('attachMenu').classList.toggle('show');
+}
+function closeAttachMenu() {
+  $('attachMenu').classList.remove('show');
+}
+function chooseUploadImages() {
+  closeAttachMenu();
+  if (!currentUser) {
+    openAuth('login');
+    return;
+  }
+  $('imageUploadInput').click();
+}
+
+async function compressImage(file) {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Можно загружать только изображения.');
+  }
+
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    throw new Error('Поддерживаются PNG, JPG и WEBP.');
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw new Error('Размер каждого изображения не должен превышать 8 МБ.');
+  }
+
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
+    reader.readAsDataURL(file);
+  });
+
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+    img.src = dataUrl;
+  });
+
+  const maxSide = 1600;
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+async function handleImageSelection(event) {
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+
+  if (!files.length) return;
+
+  const available = MAX_IMAGES - selectedImages.length;
+  if (available <= 0) {
+    toast('Можно прикрепить максимум 3 изображения.');
+    return;
+  }
+
+  const chosen = files.slice(0, available);
+
+  if (files.length > available) {
+    toast('Можно прикрепить максимум 3 изображения.');
+  }
+
+  for (const file of chosen) {
+    try {
+      const data = await compressImage(file);
+      selectedImages.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        name: file.name,
+        data
+      });
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  renderAttachmentPreview();
+}
+
+function renderAttachmentPreview() {
+  const container = $('attachmentPreview');
+  container.innerHTML = '';
+
+  if (!selectedImages.length) {
+    container.classList.remove('show');
+    return;
+  }
+
+  container.classList.add('show');
+
+  selectedImages.forEach(item => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'attachment-item';
+
+    const img = document.createElement('img');
+    img.src = item.data;
+    img.alt = item.name;
+
+    const remove = document.createElement('button');
+    remove.className = 'attachment-remove';
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.title = 'Убрать изображение';
+    remove.onclick = () => {
+      selectedImages = selectedImages.filter(image => image.id !== item.id);
+      renderAttachmentPreview();
+    };
+
+    wrapper.append(img, remove);
+    container.append(wrapper);
+  });
+
+  const note = document.createElement('div');
+  note.className = 'attachment-note';
+  note.textContent = `Прикреплено изображений: ${selectedImages.length} из ${MAX_IMAGES}`;
+  container.append(note);
+}
+
+function clearSelectedImages() {
+  selectedImages = [];
+  renderAttachmentPreview();
 }
 
 /* PLUS */
@@ -836,7 +777,6 @@ async function copyPlusDiscord() {
     toast('Не удалось скопировать. Ник: ' + PLUS_DISCORD);
   }
 }
-
 async function contactForPlus() {
   await copyPlusDiscord();
   window.open('https://discord.com/app', '_blank', 'noopener,noreferrer');
@@ -845,18 +785,14 @@ async function contactForPlus() {
 
 function openAuth(mode = 'login') {
   authMode = mode;
-
-  // Сначала закрываем окно аккаунта
   closeModal('accountModal');
-
-  // Затем открываем авторизацию после закрытия
   requestAnimationFrame(() => {
     updateAuthModal();
     $('authError').textContent = '';
     showModal('authModal');
   });
 }
-  
+
 function toggleAuthMode() {
   authMode = authMode === 'login' ? 'register' : 'login';
   updateAuthModal();
@@ -865,30 +801,18 @@ function toggleAuthMode() {
 
 function updateAuthModal() {
   const isRegister = authMode === 'register';
-
-  $('authTitle').textContent = isRegister
-    ? 'Регистрация в Maut AI'
-    : 'Вход в Maut AI';
-
+  $('authTitle').textContent = isRegister ? 'Регистрация в Maut AI' : 'Вход в Maut AI';
   $('authDescription').textContent = isRegister
     ? 'Создай аккаунт, чтобы пользоваться Maut AI.'
     : 'Войди в аккаунт, чтобы продолжить.';
-
   $('registerNameField').classList.toggle('hidden', !isRegister);
-
-  $('authSubmit').textContent = isRegister
-    ? 'Зарегистрироваться'
-    : 'Войти';
-
+  $('authSubmit').textContent = isRegister ? 'Зарегистрироваться' : 'Войти';
   $('authSwitch').textContent = isRegister
     ? 'Уже есть аккаунт? Войти'
     : 'Нет аккаунта? Зарегистрироваться';
-
-  $('authPassword').autocomplete = isRegister
-    ? 'new-password'
-    : 'current-password';
+  $('authPassword').autocomplete = isRegister ? 'new-password' : 'current-password';
 }
-  
+
 async function submitAuth() {
   const login = $('authLogin').value.trim();
   const password = $('authPassword').value;
@@ -898,7 +822,6 @@ async function submitAuth() {
     $('authError').textContent = 'Заполни все обязательные поля.';
     return;
   }
-
   if (authMode === 'register' && !name) {
     $('authError').textContent = 'Введи своё имя.';
     return;
@@ -909,11 +832,9 @@ async function submitAuth() {
 
   try {
     let data;
-
     if (authMode === 'register') {
       const email = login.includes('@') ? login : '';
       const username = login.includes('@') ? login.split('@')[0] : login;
-
       data = await api('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({ email, username, name, password })
@@ -946,12 +867,8 @@ async function checkAuth() {
   }
 
   updateUserUI();
-
-  if (currentUser) {
-    await loadChats();
-  } else {
-    renderChatList();
-  }
+  if (currentUser) await loadChats();
+  else renderChatList();
 }
 
 function updateUserUI() {
@@ -984,14 +901,12 @@ function openAccount() {
 }
 
 async function logout() {
-  try {
-    await api('/api/auth/logout', { method: 'POST' });
-  } catch {}
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
 
   currentUser = null;
   currentChatId = null;
   chats = [];
-
+  clearSelectedImages();
   updateUserUI();
   renderChatList();
   showWelcome();
@@ -1001,7 +916,6 @@ async function logout() {
 
 async function loadChats() {
   if (!currentUser) return;
-
   try {
     const data = await api('/api/chats');
     chats = data.chats || [];
@@ -1040,7 +954,6 @@ function renderChatList() {
     del.className = 'chat-delete';
     del.textContent = '×';
     del.title = 'Удалить чат';
-
     del.onclick = event => {
       event.stopPropagation();
       deleteChat(chat.id);
@@ -1065,7 +978,6 @@ function showMessages() {
 
 async function newChat() {
   closeSidebar();
-
   if (!currentUser) {
     openAuth('login');
     return;
@@ -1081,7 +993,6 @@ async function newChat() {
     $('topTitle').textContent = data.chat.title || 'Новый чат';
     $('messages').innerHTML = '';
     showMessages();
-
     await loadChats();
     $('messageInput').focus();
   } catch (err) {
@@ -1091,14 +1002,10 @@ async function newChat() {
 
 async function openChat(id) {
   closeSidebar();
-
-  if (!currentUser) {
-    return openAuth('login');
-  }
+  if (!currentUser) return openAuth('login');
 
   try {
     const data = await api(`/api/chats/${id}`);
-
     currentChatId = data.chat.id;
     $('topTitle').textContent = data.chat.title || 'Новый чат';
     showMessages();
@@ -1117,15 +1024,12 @@ async function openChat(id) {
 
 async function deleteChat(id) {
   if (!confirm('Удалить этот чат?')) return;
-
   try {
     await api(`/api/chats/${id}`, { method: 'DELETE' });
-
     if (Number(currentChatId) === Number(id)) {
       currentChatId = null;
       showWelcome();
     }
-
     await loadChats();
     toast('Чат удалён.');
   } catch (err) {
@@ -1133,6 +1037,7 @@ async function deleteChat(id) {
   }
 }
 
+/* Отображение сообщений с одним или несколькими изображениями */
 function addMessage(role, content, image = null) {
   showMessages();
 
@@ -1150,21 +1055,19 @@ function addMessage(role, content, image = null) {
 
   const name = document.createElement('div');
   name.className = 'message-name';
-  name.textContent = role === 'user'
-    ? (currentUser?.name || 'Ты')
-    : 'Maut AI';
+  name.textContent = role === 'user' ? (currentUser?.name || 'Ты') : 'Maut AI';
 
   const text = document.createElement('div');
   text.className = 'message-text';
   text.textContent = content || '';
-
   body.append(name, text);
 
-  if (image) {
+  const images = Array.isArray(image) ? image : (image ? [image] : []);
+  for (const imageData of images) {
     const img = document.createElement('img');
     img.className = 'message-image';
-    img.src = image;
-    img.alt = 'Созданное изображение';
+    img.src = imageData;
+    img.alt = 'Изображение в сообщении';
     img.loading = 'lazy';
     body.append(img);
   }
@@ -1172,13 +1075,11 @@ function addMessage(role, content, image = null) {
   row.append(avatar, body);
   $('messages').append(row);
   scrollToBottom();
-
   return row;
 }
 
 function scrollToBottom() {
   const content = $('content');
-
   requestAnimationFrame(() => {
     content.scrollTop = content.scrollHeight;
   });
@@ -1202,13 +1103,15 @@ function useSuggestion(text) {
   $('messageInput').focus();
 }
 
+/* Отправка текста и изображений */
 async function sendMessage() {
   if (busy) return;
 
   const input = $('messageInput');
   const message = input.value.trim();
+  const images = selectedImages.map(item => item.data);
 
-  if (!message) return;
+  if (!message && !images.length) return;
 
   if (!currentUser) {
     openAuth('login');
@@ -1220,18 +1123,28 @@ async function sendMessage() {
     if (!currentChatId) return;
   }
 
+  const displayedText = message || 'Посмотри на это изображение.';
   input.value = '';
   resizeInput(input);
 
   busy = true;
   $('sendButton').disabled = true;
+  closeAttachMenu();
 
-  addMessage('user', message);
+  addMessage('user', displayedText, images);
+  clearSelectedImages();
 
   try {
+    /* Сохраняем текст и первое изображение в истории.
+       Серверная часть должна поддерживать сохранение нескольких images,
+       если нужно хранить все изображения одного сообщения. */
     await api(`/api/chats/${currentChatId}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ role: 'user', content: message })
+      body: JSON.stringify({
+        role: 'user',
+        content: displayedText,
+        image: images[0] || null
+      })
     });
 
     const history = [...$('messages').querySelectorAll('.message')]
@@ -1249,13 +1162,13 @@ async function sendMessage() {
     scrollToBottom();
 
     let result;
-
     try {
       result = await api('/api/chat', {
         method: 'POST',
         body: JSON.stringify({
-          message,
-          history: history.slice(0, -1)
+          message: displayedText,
+          history: history.slice(0, -1),
+          images
         })
       });
     } finally {
@@ -1263,12 +1176,14 @@ async function sendMessage() {
     }
 
     const reply = result.reply || 'Не удалось получить ответ.';
-
     addMessage('assistant', reply);
 
     await api(`/api/chats/${currentChatId}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ role: 'assistant', content: reply })
+      body: JSON.stringify({
+        role: 'assistant',
+        content: reply
+      })
     });
 
     await loadChats();
@@ -1283,12 +1198,10 @@ async function sendMessage() {
 
 function openImageModal() {
   closeSidebar();
-
   if (!currentUser) {
     openAuth('login');
     return;
   }
-
   $('imagePrompt').value = '';
   $('imageError').textContent = '';
   showModal('imageModal');
@@ -1296,15 +1209,13 @@ function openImageModal() {
 
 async function generateImage() {
   const prompt = $('imagePrompt').value.trim();
-
   if (!prompt) {
     $('imageError').textContent = 'Сначала напиши описание изображения.';
     return;
   }
 
   $('imageSubmit').disabled = true;
-  $('imageError').textContent =
-    'Создаём изображение. Это может занять время...';
+  $('imageError').textContent = 'Создаём изображение. Это может занять время...';
 
   try {
     if (!currentChatId) {
@@ -1318,13 +1229,8 @@ async function generateImage() {
     });
 
     closeModal('imageModal');
-
     addMessage('user', 'Создай изображение: ' + prompt);
-    addMessage(
-      'assistant',
-      'Готово! Вот созданное изображение:',
-      result.image
-    );
+    addMessage('assistant', 'Готово! Вот созданное изображение:', result.image);
 
     await api(`/api/chats/${currentChatId}/messages`, {
       method: 'POST',
@@ -1354,7 +1260,6 @@ async function generateImage() {
 
 async function redeemCode() {
   const code = $('rankCode').value.trim();
-
   if (!code) {
     $('accountError').textContent = 'Введи код.';
     return;
@@ -1365,10 +1270,8 @@ async function redeemCode() {
       method: 'POST',
       body: JSON.stringify({ code })
     });
-
     currentUser.rank = data.rank;
     updateUserUI();
-
     $('accountError').textContent = '';
     toast('Ранг активирован: ' + data.rank);
   } catch (err) {
@@ -1385,7 +1288,6 @@ async function requestRank() {
         message: $('rankMessage').value
       })
     });
-
     $('accountError').textContent = '';
     toast('Заявка отправлена администратору.');
   } catch (err) {
@@ -1401,7 +1303,6 @@ async function openAdmin() {
 
   closeModal('accountModal');
   showModal('adminModal');
-
   $('adminUsers').textContent = 'Загрузка...';
   $('adminRequests').textContent = 'Загрузка...';
   $('adminError').textContent = '';
@@ -1416,8 +1317,7 @@ async function openAdmin() {
 
     for (const user of usersData.users || []) {
       const row = document.createElement('div');
-      row.style.cssText =
-        'padding:9px 0;border-bottom:1px solid var(--border)';
+      row.style.cssText = 'padding:9px 0;border-bottom:1px solid var(--border)';
 
       const title = document.createElement('div');
       title.textContent =
@@ -1429,8 +1329,7 @@ async function openAdmin() {
       details.style.margin = '4px 0';
 
       const controls = document.createElement('div');
-      controls.style.cssText =
-        'display:flex;gap:5px;flex-wrap:wrap';
+      controls.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap';
 
       const rank = document.createElement('select');
       rank.style.cssText =
@@ -1447,14 +1346,12 @@ async function openAdmin() {
       const change = document.createElement('button');
       change.className = 'action';
       change.textContent = 'Ранг';
-
       change.onclick = async () => {
         try {
           await api(`/api/admin/users/${user.id}/rank`, {
             method: 'POST',
             body: JSON.stringify({ rank: rank.value })
           });
-
           toast('Ранг обновлён.');
           openAdmin();
         } catch (err) {
@@ -1465,27 +1362,18 @@ async function openAdmin() {
       const ban = document.createElement('button');
       ban.className = 'action';
       ban.textContent = user.banned ? 'Разблокировать' : 'Блокировать';
-
       ban.onclick = async () => {
         try {
           if (user.banned) {
-            await api(`/api/admin/users/${user.id}/unban`, {
-              method: 'POST'
-            });
+            await api(`/api/admin/users/${user.id}/unban`, { method: 'POST' });
           } else {
-            const reason = prompt(
-              'Причина блокировки:',
-              'Нарушение правил'
-            );
-
+            const reason = prompt('Причина блокировки:', 'Нарушение правил');
             if (reason === null) return;
-
             await api(`/api/admin/users/${user.id}/ban`, {
               method: 'POST',
               body: JSON.stringify({ reason })
             });
           }
-
           toast('Действие выполнено.');
           openAdmin();
         } catch (err) {
@@ -1499,19 +1387,16 @@ async function openAdmin() {
     }
 
     $('adminRequests').innerHTML = '';
-
     if (!(requestsData.requests || []).length) {
       $('adminRequests').textContent = 'Новых заявок нет.';
     }
 
     for (const request of requestsData.requests || []) {
       const row = document.createElement('div');
-      row.style.cssText =
-        'padding:9px 0;border-bottom:1px solid var(--border)';
+      row.style.cssText = 'padding:9px 0;border-bottom:1px solid var(--border)';
 
       const title = document.createElement('div');
-      title.textContent =
-        `${request.username} → ${request.requested_rank}`;
+      title.textContent = `${request.username} → ${request.requested_rank}`;
       title.style.color = 'white';
 
       const description = document.createElement('div');
@@ -1547,7 +1432,6 @@ async function reviewRequest(id, decision) {
       method: 'POST',
       body: JSON.stringify({ decision })
     });
-
     toast('Заявка обработана.');
     openAdmin();
   } catch (err) {
@@ -1556,11 +1440,7 @@ async function reviewRequest(id, decision) {
 }
 
 async function createCodes() {
-  const amount = Math.max(
-    1,
-    Math.min(20, Number($('codeAmount').value) || 1)
-  );
-
+  const amount = Math.max(1, Math.min(20, Number($('codeAmount').value) || 1));
   try {
     const data = await api('/api/admin/codes', {
       method: 'POST',
@@ -1569,7 +1449,6 @@ async function createCodes() {
         amount
       })
     });
-
     $('createdCodes').textContent = (data.codes || []).join('\n');
     toast('Коды созданы.');
   } catch (err) {
@@ -1577,7 +1456,13 @@ async function createCodes() {
   }
 }
 
+/* Закрытие меню при клике снаружи */
 document.addEventListener('click', event => {
+  if (!event.target.closest('#attachMenu') &&
+      !event.target.closest('#attachButton')) {
+    closeAttachMenu();
+  }
+
   if (event.target.classList.contains('modal-backdrop')) {
     event.target.classList.remove('show');
   }
@@ -1587,8 +1472,8 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     document.querySelectorAll('.modal-backdrop.show')
       .forEach(modal => modal.classList.remove('show'));
-
     closeSidebar();
+    closeAttachMenu();
   }
 });
 
