@@ -32,7 +32,7 @@ app.use(express.json({ limit: '20mb' }));
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const db = new Database(path.join(DATA_DIR, 'maut.db'));
+const db = new Database(path.join(DATA_DIR, 'maut.sqlite'));
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
