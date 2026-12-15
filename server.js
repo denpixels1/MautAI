@@ -330,16 +330,15 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
 
 // Вход
 app.post('/api/auth/login', authLimiter, async (req, res) => {
-  try {
-    const loginValue = typeof req.body?.email === 'string'
-      ? req.body.email.trim().toLowerCase()
-      : (
-          typeof req.body?.username === 'string'
-            ? req.body.username.trim()
-            : ''
-        );
 
-    const password = req.body?.password;
+const rawLogin =
+  typeof req.body?.login === 'string' ? req.body.login :
+  typeof req.body?.email === 'string' ? req.body.email :
+  typeof req.body?.username === 'string' ? req.body.username :
+  '';
+
+const loginValue = rawLogin.trim().toLowerCase();
+const password = req.body?.password;
 
     if (
       !loginValue ||
