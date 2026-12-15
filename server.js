@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import express from 'express';
@@ -17,18 +18,15 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Лимиты длинных сообщений
 const MAX_MESSAGE_LENGTH = 30000;
 const MAX_HISTORY_MESSAGES = 10;
 const MAX_HISTORY_TOTAL_LENGTH = 12000;
-// Важно: прокрутка области переписки и закрепление поля ввода задаются в HTML/CSS фронтенда, не в server.js.
 
 if (isProduction) app.set('trust proxy', 1);
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '20mb' }));
 
-// Папка для базы данных
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -86,9 +84,19 @@ db.exec(`
 `);
 
 const ADMIN_EMAIL = 'denpixels1@gmail.com';
-const userColsForModeration = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
-if (!userColsForModeration.includes('banned')) db.exec('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0');
-if (!userColsForModeration.includes('ban_reason')) db.exec('ALTER TABLE users ADD COLUMN ban_reason TEXT');
+
+const userColsForModeration = db.prepare('PRAGMA table_info(users)')
+  .all()
+  .map(c => c.name);
+
+if (!userColsForModeration.includes('banned')) {
+  db.exec('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0');
+}
+
+if (!userColsForModeration.includes('ban_reason')) {
+  db.exec('ALTER TABLE users ADD COLUMN ban_reason TEXT');
+}
+
 const VALID_RANKS = ['FREE', 'PLUS', 'MODER', 'ADMIN'];
 
 db.exec(`
@@ -97,7 +105,6 @@ db.exec(`
   WHERE email IS NOT NULL AND email != ''
 `);
 
-// Таблицы истории чатов
 db.exec(`
   CREATE TABLE IF NOT EXISTS conversations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -186,11 +193,21 @@ function requireAuth(req, res, next) {
   if (!req.session.user) {
     return res.status(401).json({ error: 'Сначала войди в аккаунт.' });
   }
-  const account = db.prepare('SELECT banned, ban_reason FROM users WHERE id = ?').get(req.session.user.id);
+
+  const account = db.prepare(
+    'SELECT banned, ban_reason FROM users WHERE id = ?'
+  ).get(req.session.user.id);
+
   if (!account || account.banned) {
     req.session.destroy(() => {});
-    return res.status(403).json({ error: account?.ban_reason ? `Аккаунт заблокирован: ${account.ban_reason}` : 'Аккаунт заблокирован администратором.' });
+
+    return res.status(403).json({
+      error: account?.ban_reason
+        ? `Аккаунт заблокирован: ${account.ban_reason}`
+        : 'Аккаунт заблокирован администратором.'
+    });
   }
+
   next();
 }
 
@@ -225,7 +242,9 @@ function publicUser(row) {
     username: row.username,
     name: row.display_name || row.username,
     email: row.email || null,
-    rank: VALID_RANKS.includes(row.rank) ? row.rank : 'FREE'
+    rank: String(row.email || '').toLowerCase() === ADMIN_EMAIL
+      ? 'ADMIN'
+      : (VALID_RANKS.includes(row.rank) ? row.rank : 'FREE')
   };
 }
 
@@ -258,7 +277,25 @@ function createLoginSession(req, res, user, statusCode = 200) {
 // Проверка авторизации
 app.get('/api/auth/me', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ user: req.session.user || null });
+
+  if (!req.session.user) {
+    return res.json({ user: null });
+  }
+
+  const row = db.prepare(`
+    SELECT id, username, display_name, email, rank
+    FROM users
+    WHERE id = ?
+  `).get(req.session.user.id);
+
+  if (!row) {
+    return res.json({ user: null });
+  }
+
+  const user = publicUser(row);
+  req.session.user = user;
+
+  res.json({ user });
 });
 
 // Регистрация
@@ -305,20 +342,23 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
 
     const hash = await bcrypt.hash(password, 12);
 
+    const initialRank = email === ADMIN_EMAIL ? 'ADMIN' : 'FREE';
+
     const result = db.prepare(`
       INSERT INTO users
-        (username, password_hash, display_name, email)
-      VALUES (?, ?, ?, ?)
-    `).run(email, hash, name, email);
+        (username, password_hash, display_name, email, rank)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(email, hash, name, email, initialRank);
 
-    const user = {
+    const row = {
       id: Number(result.lastInsertRowid),
       username: email,
-      name,
-      email
+      display_name: name,
+      email,
+      rank: initialRank
     };
 
-    createLoginSession(req, res, user, 201);
+    createLoginSession(req, res, publicUser(row), 201);
   } catch (err) {
     console.error('Registration error:', err);
 
@@ -330,15 +370,15 @@ app.post('/api/auth/register', authLimiter, async (req, res) => {
 
 // Вход
 app.post('/api/auth/login', authLimiter, async (req, res) => {
+  try {
+    const rawLogin =
+      typeof req.body?.login === 'string' ? req.body.login :
+      typeof req.body?.email === 'string' ? req.body.email :
+      typeof req.body?.username === 'string' ? req.body.username :
+      '';
 
-const rawLogin =
-  typeof req.body?.login === 'string' ? req.body.login :
-  typeof req.body?.email === 'string' ? req.body.email :
-  typeof req.body?.username === 'string' ? req.body.username :
-  '';
-
-const loginValue = rawLogin.trim().toLowerCase();
-const password = req.body?.password;
+    const loginValue = rawLogin.trim().toLowerCase();
+    const password = req.body?.password;
 
     if (
       !loginValue ||
@@ -364,9 +404,11 @@ const password = req.body?.password;
       });
     }
 
-    // Назначаем ADMIN только после успешной проверки пароля.
     if (String(row.email || '').toLowerCase() === ADMIN_EMAIL) {
-      db.prepare("UPDATE users SET rank = 'ADMIN' WHERE id = ?").run(row.id);
+      db.prepare(
+        "UPDATE users SET rank = 'ADMIN' WHERE id = ?"
+      ).run(row.id);
+
       row.rank = 'ADMIN';
     }
 
@@ -493,7 +535,7 @@ app.get('/api/chats/:id', requireAuth, (req, res) => {
   }
 });
 
-// Сохранить сообщение в чате — до 30 000 символов
+// Сохранить сообщение в чате
 app.post('/api/chats/:id/messages', requireAuth, (req, res) => {
   try {
     const chatId = Number(req.params.id);
@@ -631,21 +673,41 @@ app.post('/api/chat', requireAuth, chatLimiter, async (req, res) => {
     }
 
     const images = Array.isArray(req.body?.images) ? req.body.images : [];
-    if (images.length > 3) return res.status(400).json({ error: 'Можно отправить не более 3 изображений за раз.' });
-    let totalImageLength = 0;
-    for (const image of images) {
-      if (typeof image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 11000000) {
-        return res.status(400).json({ error: 'Формат изображения неверный или файл слишком большой.' });
-      }
-      totalImageLength += image.length;
-    }
-    if (totalImageLength > 17000000) return res.status(400).json({ error: 'Общий размер изображений слишком большой.' });
-    if (images.length && !process.env.GROQ_API_KEY) {
-      return res.status(503).json({ error: 'Анализ изображений требует настроенного GROQ_API_KEY и модели с поддержкой изображений.' });
+
+    if (images.length > 3) {
+      return res.status(400).json({
+        error: 'Можно отправить не более 3 изображений за раз.'
+      });
     }
 
-    // Берём только последние сообщения и ограничиваем общий размер истории.
-    // Это позволяет избежать чрезмерно больших запросов к ИИ.
+    let totalImageLength = 0;
+
+    for (const image of images) {
+      if (
+        typeof image !== 'string' ||
+        !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) ||
+        image.length > 11000000
+      ) {
+        return res.status(400).json({
+          error: 'Формат изображения неверный или файл слишком большой.'
+        });
+      }
+
+      totalImageLength += image.length;
+    }
+
+    if (totalImageLength > 17000000) {
+      return res.status(400).json({
+        error: 'Общий размер изображений слишком большой.'
+      });
+    }
+
+    if (images.length && !process.env.GROQ_API_KEY) {
+      return res.status(503).json({
+        error: 'Анализ изображений требует настроенного GROQ_API_KEY и модели с поддержкой изображений.'
+      });
+    }
+
     const rawHistory = Array.isArray(req.body?.history)
       ? req.body.history.filter(item =>
           item &&
@@ -676,8 +738,15 @@ app.post('/api/chat', requireAuth, chatLimiter, async (req, res) => {
     }
 
     const userContent = images.length
-      ? [{ type: 'text', text: message.trim() }, ...images.map(url => ({ type: 'image_url', image_url: { url, detail: 'auto' } }))]
+      ? [
+          { type: 'text', text: message.trim() },
+          ...images.map(url => ({
+            type: 'image_url',
+            image_url: { url, detail: 'auto' }
+          }))
+        ]
       : message.trim();
+
     const messages = [
       {
         role: 'system',
@@ -688,7 +757,7 @@ app.post('/api/chat', requireAuth, chatLimiter, async (req, res) => {
 - Если нужен длинный ответ, разбивай его на понятные разделы с короткими заголовками Markdown (## и ###), абзацы разделяй пустой строкой.
 - Используй нумерованные списки для последовательности действий и маркированные списки для перечислений. Не превращай каждое предложение в отдельный пункт.
 - Для сравнения используй таблицы только тогда, когда они действительно упрощают понимание.
-- Формулы оформляй понятно; программный код помещай в fenced code blocks с указанием языка, например, с указанием языка js. Не смешивай пояснения и код в одном неразборчивом блоке.
+- Формулы оформляй понятно; программный код помещай в fenced code blocks с указанием языка, например js. Не смешивай пояснения и код в одном неразборчивом блоке.
 - Не используй Markdown без необходимости: не делай весь ответ жирным, не добавляй заголовок к каждому короткому ответу и не создавай огромную стену текста.
 - Сначала отвечай по существу. Добавляй детали, примеры и итог, если они помогают выполнить просьбу пользователя.
 - Не выдавай выдуманные сведения за факты. Если чего-то не знаешь, прямо обозначь неопределённость.
@@ -707,9 +776,6 @@ app.post('/api/chat', requireAuth, chatLimiter, async (req, res) => {
       { role: 'user', content: userContent }
     ];
 
-    // Если задан Groq API key, используем Groq.
-    // Ошибка Groq возвращается пользователю вместо незаметного переключения
-    // на Ollama, которая может быть недоступна на облачном хостинге.
     if (process.env.GROQ_API_KEY) {
       let response;
 
@@ -791,7 +857,6 @@ app.post('/api/chat', requireAuth, chatLimiter, async (req, res) => {
       });
     }
 
-    // Ollama используется только тогда, когда GROQ_API_KEY не задан.
     const ollamaUrl =
       process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 
@@ -964,17 +1029,35 @@ app.post('/api/images', requireAuth, imageLimiter, async (req, res) => {
 
 // ===== MAUT AI RANKS / ADMIN API =====
 function currentRank(req) {
-  const row = db.prepare('SELECT rank, email FROM users WHERE id = ?').get(req.session.user.id);
+  const row = db.prepare(
+    'SELECT rank, email FROM users WHERE id = ?'
+  ).get(req.session.user.id);
+
   if (!row) return 'FREE';
-  if (String(row.email || '').toLowerCase() === ADMIN_EMAIL) return 'ADMIN';
+
+  if (String(row.email || '').toLowerCase() === ADMIN_EMAIL) {
+    return 'ADMIN';
+  }
+
   return VALID_RANKS.includes(row.rank) ? row.rank : 'FREE';
 }
 
 function requireRank(...allowed) {
   return (req, res, next) => {
-    if (!req.session.user) return res.status(401).json({ error: 'Сначала войди в аккаунт.' });
+    if (!req.session.user) {
+      return res.status(401).json({
+        error: 'Сначала войди в аккаунт.'
+      });
+    }
+
     const rank = currentRank(req);
-    if (!allowed.includes(rank)) return res.status(403).json({ error: 'Недостаточно прав.' });
+
+    if (!allowed.includes(rank)) {
+      return res.status(403).json({
+        error: 'Недостаточно прав.'
+      });
+    }
+
     next();
   };
 }
@@ -982,125 +1065,360 @@ function requireRank(...allowed) {
 app.get('/api/ranks/me', requireAuth, (req, res) => {
   const rank = currentRank(req);
   req.session.user.rank = rank;
+
   res.set('Cache-Control', 'no-store');
   res.json({ rank });
 });
 
 app.post('/api/ranks/redeem', requireAuth, (req, res) => {
   const code = String(req.body?.code || '').trim().toUpperCase();
-  if (!code || code.length > 80) return res.status(400).json({ error: 'Введи корректный код.' });
+
+  if (!code || code.length > 80) {
+    return res.status(400).json({
+      error: 'Введи корректный код.'
+    });
+  }
+
   try {
     const redeem = db.transaction(() => {
-      const item = db.prepare('SELECT id, rank FROM rank_codes WHERE code = ? AND used_by IS NULL').get(code);
+      const item = db.prepare(`
+        SELECT id, rank
+        FROM rank_codes
+        WHERE code = ? AND used_by IS NULL
+      `).get(code);
+
       if (!item) return null;
-      db.prepare('UPDATE rank_codes SET used_by = ?, used_at = CURRENT_TIMESTAMP WHERE id = ? AND used_by IS NULL').run(req.session.user.id, item.id);
+
+      db.prepare(`
+        UPDATE rank_codes
+        SET used_by = ?, used_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND used_by IS NULL
+      `).run(req.session.user.id, item.id);
+
       const changed = db.prepare('SELECT changes() AS n').get().n;
+
       if (!changed) return null;
-      db.prepare('UPDATE users SET rank = ? WHERE id = ?').run(item.rank, req.session.user.id);
+
+      db.prepare(
+        'UPDATE users SET rank = ? WHERE id = ?'
+      ).run(item.rank, req.session.user.id);
+
       return item.rank;
     });
+
     const rank = redeem();
-    if (!rank) return res.status(400).json({ error: 'Код не найден или уже использован.' });
+
+    if (!rank) {
+      return res.status(400).json({
+        error: 'Код не найден или уже использован.'
+      });
+    }
+
     req.session.user.rank = rank;
     res.json({ success: true, rank });
   } catch (err) {
     console.error('Redeem code error:', err);
-    res.status(500).json({ error: 'Не удалось активировать код.' });
+
+    res.status(500).json({
+      error: 'Не удалось активировать код.'
+    });
   }
 });
 
-// Заявки на повышение ранга. Пользователь может иметь только одну активную заявку.
+// Заявки на повышение ранга
 app.post('/api/ranks/request', requireAuth, (req, res) => {
   const rank = String(req.body?.rank || '').toUpperCase();
   const message = String(req.body?.message || '').trim().slice(0, 500);
-  if (!['PLUS','MODER','ADMIN'].includes(rank)) return res.status(400).json({error:'Неверный ранг.'});
+
+  if (!['PLUS', 'MODER', 'ADMIN'].includes(rank)) {
+    return res.status(400).json({
+      error: 'Неверный ранг.'
+    });
+  }
+
   const current = currentRank(req);
-  if (current === 'ADMIN' || (current === 'MODER' && rank !== 'ADMIN') || (current === 'PLUS' && rank === 'PLUS')) return res.status(400).json({error:'У тебя уже есть этот или более высокий ранг.'});
-  const pending = db.prepare("SELECT id FROM rank_requests WHERE user_id=? AND status='PENDING'").get(req.session.user.id);
-  if (pending) return res.status(409).json({error:'У тебя уже есть ожидающая заявка.'});
-  const result = db.prepare('INSERT INTO rank_requests(user_id,requested_rank,message) VALUES(?,?,?)').run(req.session.user.id,rank,message);
-  res.status(201).json({success:true,id:Number(result.lastInsertRowid)});
+
+  if (
+    current === 'ADMIN' ||
+    (current === 'MODER' && rank !== 'ADMIN') ||
+    (current === 'PLUS' && rank === 'PLUS')
+  ) {
+    return res.status(400).json({
+      error: 'У тебя уже есть этот или более высокий ранг.'
+    });
+  }
+
+  const pending = db.prepare(`
+    SELECT id
+    FROM rank_requests
+    WHERE user_id = ? AND status = 'PENDING'
+  `).get(req.session.user.id);
+
+  if (pending) {
+    return res.status(409).json({
+      error: 'У тебя уже есть ожидающая заявка.'
+    });
+  }
+
+  const result = db.prepare(`
+    INSERT INTO rank_requests(user_id, requested_rank, message)
+    VALUES (?, ?, ?)
+  `).run(req.session.user.id, rank, message);
+
+  res.status(201).json({
+    success: true,
+    id: Number(result.lastInsertRowid)
+  });
 });
 
-app.get('/api/admin/requests', requireAuth, requireRank('ADMIN'), (req,res) => {
-  const requests = db.prepare(`SELECT r.id,r.requested_rank,r.message,r.created_at,u.id AS user_id,u.display_name,u.username,u.email,u.rank AS current_rank FROM rank_requests r JOIN users u ON u.id=r.user_id WHERE r.status='PENDING' ORDER BY r.id DESC`).all();
-  res.set('Cache-Control','no-store'); res.json({requests});
+app.get('/api/admin/requests', requireAuth, requireRank('ADMIN'), (req, res) => {
+  const requests = db.prepare(`
+    SELECT
+      r.id,
+      r.requested_rank,
+      r.message,
+      r.created_at,
+      u.id AS user_id,
+      u.display_name,
+      u.username,
+      u.email,
+      u.rank AS current_rank
+    FROM rank_requests r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.status = 'PENDING'
+    ORDER BY r.id DESC
+  `).all();
+
+  res.set('Cache-Control', 'no-store');
+  res.json({ requests });
 });
 
-app.post('/api/admin/requests/:id/review', requireAuth, requireRank('ADMIN'), (req,res) => {
-  const id=Number(req.params.id), decision=String(req.body?.decision||'').toUpperCase();
-  if(!Number.isSafeInteger(id)||id<1||!['APPROVE','REJECT'].includes(decision)) return res.status(400).json({error:'Некорректный запрос.'});
-  const result=db.transaction(()=>{
-    const item=db.prepare("SELECT id,user_id,requested_rank FROM rank_requests WHERE id=? AND status='PENDING'").get(id);
-    if(!item) return null;
-    if(decision==='APPROVE') db.prepare('UPDATE users SET rank=? WHERE id=?').run(item.requested_rank,item.user_id);
-    db.prepare("UPDATE rank_requests SET status=?,reviewed_at=CURRENT_TIMESTAMP,reviewed_by=? WHERE id=?").run(decision==='APPROVE'?'APPROVED':'REJECTED',req.session.user.id,id);
+app.post('/api/admin/requests/:id/review', requireAuth, requireRank('ADMIN'), (req, res) => {
+  const id = Number(req.params.id);
+  const decision = String(req.body?.decision || '').toUpperCase();
+
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    !['APPROVE', 'REJECT'].includes(decision)
+  ) {
+    return res.status(400).json({
+      error: 'Некорректный запрос.'
+    });
+  }
+
+  const result = db.transaction(() => {
+    const item = db.prepare(`
+      SELECT id, user_id, requested_rank
+      FROM rank_requests
+      WHERE id = ? AND status = 'PENDING'
+    `).get(id);
+
+    if (!item) return null;
+
+    if (decision === 'APPROVE') {
+      db.prepare(
+        'UPDATE users SET rank = ? WHERE id = ?'
+      ).run(item.requested_rank, item.user_id);
+    }
+
+    db.prepare(`
+      UPDATE rank_requests
+      SET status = ?, reviewed_at = CURRENT_TIMESTAMP, reviewed_by = ?
+      WHERE id = ?
+    `).run(
+      decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+      req.session.user.id,
+      id
+    );
+
     return item;
   })();
-  if(!result) return res.status(404).json({error:'Заявка уже обработана или не найдена.'});
-  res.json({success:true});
+
+  if (!result) {
+    return res.status(404).json({
+      error: 'Заявка уже обработана или не найдена.'
+    });
+  }
+
+  res.json({ success: true });
 });
 
 app.get('/api/admin/users', requireAuth, requireRank('ADMIN'), (req, res) => {
-  const users = db.prepare(`SELECT id, username, email, display_name, rank, banned, ban_reason, created_at FROM users ORDER BY id DESC`).all();
+  const users = db.prepare(`
+    SELECT
+      id,
+      username,
+      email,
+      display_name,
+      rank,
+      banned,
+      ban_reason,
+      created_at
+    FROM users
+    ORDER BY id DESC
+  `).all();
+
   res.json({ users });
 });
 
 app.post('/api/admin/users/:id/rank', requireAuth, requireRank('ADMIN'), (req, res) => {
-  const id=Number(req.params.id), rank=String(req.body?.rank||'').toUpperCase();
-  if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Неверный ID пользователя.'});
-  if(!VALID_RANKS.includes(rank)) return res.status(400).json({error:'Неизвестный ранг.'});
-  const target=db.prepare('SELECT id,email FROM users WHERE id=?').get(id);
-  if(!target) return res.status(404).json({error:'Пользователь не найден.'});
-  if(String(target.email||'').toLowerCase()===ADMIN_EMAIL && rank!=='ADMIN') return res.status(403).json({error:'Нельзя изменить ранг владельца.'});
-  if(id===req.session.user.id && rank!=='ADMIN') return res.status(403).json({error:'Нельзя снять ранг владельца.'});
-  db.prepare('UPDATE users SET rank=? WHERE id=?').run(rank,id); res.json({success:true,rank});
+  const id = Number(req.params.id);
+  const rank = String(req.body?.rank || '').toUpperCase();
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({
+      error: 'Неверный ID пользователя.'
+    });
+  }
+
+  if (!VALID_RANKS.includes(rank)) {
+    return res.status(400).json({
+      error: 'Неизвестный ранг.'
+    });
+  }
+
+  const target = db.prepare(
+    'SELECT id, email FROM users WHERE id = ?'
+  ).get(id);
+
+  if (!target) {
+    return res.status(404).json({
+      error: 'Пользователь не найден.'
+    });
+  }
+
+  if (
+    String(target.email || '').toLowerCase() === ADMIN_EMAIL &&
+    rank !== 'ADMIN'
+  ) {
+    return res.status(403).json({
+      error: 'Нельзя изменить ранг владельца.'
+    });
+  }
+
+  if (id === req.session.user.id && rank !== 'ADMIN') {
+    return res.status(403).json({
+      error: 'Нельзя снять ранг владельца.'
+    });
+  }
+
+  db.prepare(
+    'UPDATE users SET rank = ? WHERE id = ?'
+  ).run(rank, id);
+
+  res.json({ success: true, rank });
 });
 
-app.post('/api/admin/users/:id/ban', requireAuth, requireRank('ADMIN'), (req,res)=>{
-  const id=Number(req.params.id), reason=String(req.body?.reason||'Нарушение правил').trim().slice(0,300);
-  if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Неверный ID.'});
-  const target=db.prepare('SELECT id,email FROM users WHERE id=?').get(id);
-  if(!target) return res.status(404).json({error:'Пользователь не найден.'});
-  if(id===req.session.user.id||String(target.email||'').toLowerCase()===ADMIN_EMAIL) return res.status(403).json({error:'Нельзя заблокировать владельца.'});
-  db.prepare('UPDATE users SET banned=1,ban_reason=? WHERE id=?').run(reason,id); res.json({success:true});
+app.post('/api/admin/users/:id/ban', requireAuth, requireRank('ADMIN'), (req, res) => {
+  const id = Number(req.params.id);
+  const reason = String(req.body?.reason || 'Нарушение правил')
+    .trim()
+    .slice(0, 300);
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({
+      error: 'Неверный ID.'
+    });
+  }
+
+  const target = db.prepare(
+    'SELECT id, email FROM users WHERE id = ?'
+  ).get(id);
+
+  if (!target) {
+    return res.status(404).json({
+      error: 'Пользователь не найден.'
+    });
+  }
+
+  if (
+    id === req.session.user.id ||
+    String(target.email || '').toLowerCase() === ADMIN_EMAIL
+  ) {
+    return res.status(403).json({
+      error: 'Нельзя заблокировать владельца.'
+    });
+  }
+
+  db.prepare(
+    'UPDATE users SET banned = 1, ban_reason = ? WHERE id = ?'
+  ).run(reason, id);
+
+  res.json({ success: true });
 });
-app.post('/api/admin/users/:id/unban', requireAuth, requireRank('ADMIN'), (req,res)=>{
-  const id=Number(req.params.id); if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Неверный ID.'});
-  db.prepare('UPDATE users SET banned=0,ban_reason=NULL WHERE id=?').run(id); res.json({success:true});
+
+app.post('/api/admin/users/:id/unban', requireAuth, requireRank('ADMIN'), (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({
+      error: 'Неверный ID.'
+    });
+  }
+
+  db.prepare(
+    'UPDATE users SET banned = 0, ban_reason = NULL WHERE id = ?'
+  ).run(id);
+
+  res.json({ success: true });
 });
 
 app.post('/api/admin/codes', requireAuth, requireRank('ADMIN'), (req, res) => {
   const rank = String(req.body?.rank || '').toUpperCase();
   const amount = Math.min(20, Math.max(1, Number(req.body?.amount) || 1));
-  if (!['PLUS', 'MODER'].includes(rank)) return res.status(400).json({ error: 'Коды доступны для PLUS и MODER.' });
+
+  if (!['PLUS', 'MODER'].includes(rank)) {
+    return res.status(400).json({
+      error: 'Коды доступны для PLUS и MODER.'
+    });
+  }
+
   const create = db.transaction(() => {
     const codes = [];
+
     for (let i = 0; i < amount; i++) {
       const code = `MAUT-${crypto.randomBytes(8).toString('hex').toUpperCase()}`;
-      db.prepare('INSERT INTO rank_codes (code, rank, created_by) VALUES (?, ?, ?)').run(code, rank, req.session.user.id);
+
+      db.prepare(`
+        INSERT INTO rank_codes (code, rank, created_by)
+        VALUES (?, ?, ?)
+      `).run(code, rank, req.session.user.id);
+
       codes.push(code);
     }
+
     return codes;
   });
-  res.status(201).json({ success: true, rank, codes: create() });
+
+  res.status(201).json({
+    success: true,
+    rank,
+    codes: create()
+  });
 });
 
 app.get('/api/admin/codes', requireAuth, requireRank('ADMIN'), (req, res) => {
-  const codes = db.prepare(`SELECT code, rank, created_at, used_at, used_by FROM rank_codes ORDER BY id DESC LIMIT 100`).all();
+  const codes = db.prepare(`
+    SELECT code, rank, created_at, used_at, used_by
+    FROM rank_codes
+    ORDER BY id DESC
+    LIMIT 100
+  `).all();
+
   res.json({ codes });
 });
+
 // ===== END MAUT AI RANKS / ADMIN API =====
 
-// Статические файлы сайта.
-// Поддерживаем обычную папку public, вложенную public/public и корень проекта.
+// Статические файлы сайта
 const PUBLIC_CANDIDATES = [
   path.join(__dirname, 'public', 'public'),
   path.join(__dirname, 'public'),
   __dirname
 ];
 
-const PUBLIC_DIR = PUBLIC_CANDIDATES.find((dir) =>
+const PUBLIC_DIR = PUBLIC_CANDIDATES.find(dir =>
   fs.existsSync(path.join(dir, 'index.html'))
 );
 
@@ -1111,7 +1429,12 @@ if (!PUBLIC_DIR) {
 }
 
 console.log('Папка сайта Maut AI:', PUBLIC_DIR);
-app.use(express.static(PUBLIC_DIR, { index: false, etag: true, maxAge: '1h' }));
+
+app.use(express.static(PUBLIC_DIR, {
+  index: false,
+  etag: true,
+  maxAge: '1h'
+}));
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
@@ -1128,7 +1451,6 @@ app.use((err, req, res, next) => {
 
   if (res.headersSent) return next(err);
 
-  // Ошибка возникает, например, если JSON-запрос превышает лимит тела.
   if (err.type === 'entity.too.large') {
     return res.status(413).json({
       error: 'Запрос слишком большой. Уменьши размер сообщения или изображения.'
